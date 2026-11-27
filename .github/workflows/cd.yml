@@ -8,6 +8,9 @@ on:
     paths-ignore:
       - '**/*.pdf'
 
+permissions:
+  contents: read
+
 env:
   SOURCE: guit
   EXAMPLE: guittest
@@ -18,9 +21,11 @@ jobs:
     name: Build & package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Extract package
-        uses: dante-ev/latex-action@v0.2.0
+        uses: dante-ev/latex-action@259e5ff953ad4d4616fbd09cc87a526ee5c4499a # v0.2.0
         with:
           compiler: tex
           root_file: ${{ format('{0}.ins', env.SOURCE) }}
@@ -28,16 +33,16 @@ jobs:
         run: |
           sed -e 's/\\OnlyDescription//' ${SOURCE}.dtx > fulldoc.dtx
       - name: Check character table and checksum
-        uses: dante-ev/latex-action@v0.2.0
+        uses: dante-ev/latex-action@259e5ff953ad4d4616fbd09cc87a526ee5c4499a # v0.2.0
         with:
           compiler: latex
           root_file: fulldoc.dtx
       - name: Generate user documentation
-        uses: dante-ev/latex-action@v0.2.0
+        uses: dante-ev/latex-action@259e5ff953ad4d4616fbd09cc87a526ee5c4499a # v0.2.0
         with:
           root_file: ${{ format('{0}.dtx', env.SOURCE) }}
       - name: Generate example
-        uses: dante-ev/latex-action@v0.2.0
+        uses: dante-ev/latex-action@259e5ff953ad4d4616fbd09cc87a526ee5c4499a # v0.2.0
         with:
           root_file: ${{ format('{0}.tex', env.EXAMPLE) }}
       - name: Collect artifacts
@@ -46,7 +51,7 @@ jobs:
           mkdir -p artifacts/$BUNDLE
           mv README ${SOURCE}.dtx ${SOURCE}.ins ${SOURCE}.pdf ${EXAMPLE}.pdf artifacts/$BUNDLE
       - name: Save artifacts
-        uses: actions/upload-artifact@v1.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.BUNDLE }}
           path: artifacts
